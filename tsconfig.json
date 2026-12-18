@@ -1,0 +1,15 @@
+{
+  "extends": "$app/tsconfig",
+  "include": ["src", "e2e", "*"],
+  "exclude": ["src/service-worker"],
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["$app/types", "node", "vite/client"],
+    "verbatimModuleSyntax": true
+  }
+}

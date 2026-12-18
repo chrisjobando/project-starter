@@ -1,0 +1,6 @@
+.svelte-kit
+build
+vendor
+playwright-report
+test-results
+pnpm-lock.yaml

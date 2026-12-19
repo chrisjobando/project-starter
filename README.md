@@ -17,7 +17,10 @@ Try **Actions → New entry** to set a category, write a multiline summary, and 
 
 ## Make it yours
 
+See [Copilot instructions](.github/copilot-instructions.md) for project conventions, Obando UI usage and verification steps.
+
 - Replace `src/routes/+page.svelte` and update the header in `src/routes/+layout.svelte`. The layout already supplies a centered `<main>`.
+- Replace the demo journeys in `e2e/starter.spec.ts` with your own. Keep `e2e/shell.spec.ts` for theme persistence, reduced motion and parallax. After rebuilding, run `pnpm test:e2e shell.spec.ts` to check just the shared layout.
 - Keep shared UI styles imported once in the layout. Put app-wide defaults in `src/app.css` and page styles in the route. No CSS framework or extra reset is required.
 - System follows the OS. Light and Dark set `data-theme` on `<html>` and persist under `obando-theme`. `src/app.html` restores that preference before paint. If storage is blocked, selection still works until reload.
 - To upgrade the UI, add the new versioned tarball under `vendor/`, update its `file:` reference in `package.json`, then run `pnpm install` and retain the updated lockfile.

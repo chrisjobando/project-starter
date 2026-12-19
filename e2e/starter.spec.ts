@@ -98,37 +98,17 @@ test('new entry combines native form values, keyboard selection and a live switc
   await expect(group.getByRole('radio', { name: 'Design' })).toBeChecked();
 });
 
-test('system theme, saved override and reduced motion', async ({ page }) => {
+test('demo button uses theme accents and the button and drawer honor reduced motion', async ({
+  page
+}) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   const button = page.getByRole('button', { name: 'Actions' });
   await expect(button).toHaveCSS('background-color', 'rgb(188, 163, 255)');
-  await expect
-    .poll(() =>
-      page.locator('.ob-dots').evaluate((el) => getComputedStyle(el, '::before').transform)
-    )
-    .toBe('none');
   await expect(button).toHaveCSS('transition-duration', /^0s(, 0s)*$/);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'View details' }).click();
   await expect(page.getByRole('dialog')).toHaveCSS('transition-duration', /^0s(, 0s)*$/);
   await page.keyboard.press('Escape');
-  await page.getByLabel('Theme').selectOption('light');
-  await page.reload();
-  await expect(page.getByLabel('Theme')).toHaveValue('light');
+  await page.emulateMedia({ colorScheme: 'light' });
   await expect(button).toHaveCSS('background-color', 'rgb(198, 173, 247)');
-});
-
-test('pointer parallax moves only the background', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const foreground = page.getByRole('heading', { name: 'Component playground' });
-  const bounds = await foreground.boundingBox();
-  const shift = () =>
-    page
-      .locator('.ob-dots')
-      .evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--ob-pan-x')));
-  await page.mouse.move(120, 240);
-  await expect.poll(shift).toBeGreaterThan(0);
-  await page.mouse.move(1100, 240);
-  await expect.poll(shift).toBeLessThan(0);
-  expect(await foreground.boundingBox()).toEqual(bounds);
 });

@@ -1,32 +1,41 @@
 # Obando UI starter
 
-A SvelteKit application template with TypeScript, a responsive shell and an example route. No service credentials or private package registry are needed.
+A SvelteKit 3 template with Svelte 5, TypeScript and Obando UI. The example pairs a searchable list with a responsive details pane, a keyboard-accessible dialog and a theme switcher.
 
-## Run locally
+![Component playground in light mode with search, category and favorite filters, and the selected Color and contrast entry beside the list](docs/playground.png)
 
-Use Node.js 24 and pnpm 10.33.1. Extract the whole folder, including hidden configuration files, `pnpm-lock.yaml` and `vendor/obando-ui-0.2.0.tgz`. Run from this directory:
+## Start a project
+
+1. On GitHub, choose **Use this template → Create a new repository**. Clone your new repository and open its root directory. To try the example without a GitHub account, choose **Code → Download ZIP** and extract the whole folder.
+2. Use **Node.js 24** and **pnpm 10.33.1**. Keep the hidden configuration files, `pnpm-lock.yaml` and [`vendor/obando-ui-0.2.1.tgz`](vendor/obando-ui-0.2.1.tgz) together. The UI package and fonts are included. The other dependencies come from the public npm registry. No tokens, environment file or second checkout are needed.
+3. Install the locked dependencies and start the development server:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the URL printed by Vite. The UI package is local; installing the other dependencies requires registry access unless already cached.
+Open the local URL printed by Vite. You should see **Component playground**.
 
-Try **Actions → New entry** to set a category, write a multiline summary, and mark a favorite. **Show favorites only** filters the list immediately. Entries are demo data held in memory, not sent to a server.
+## Try the playground
+
+Choose **Actions → New entry**, give it a unique name, pick a category, write a summary and check **Mark as favorite**. Select **Create entry**, then turn on **Show favorites only**. Your entry stays selected. Narrow the window to move details below the list, then use **View details** to open them in a drawer.
+
+Reload to restore the example entries. The app keeps edits in memory and never sends them to a server. **Theme** follows the system by default. Light and Dark persist across reloads when browser storage is available.
 
 ## Make it yours
 
-See [Copilot instructions](.github/copilot-instructions.md) for project conventions, Obando UI usage and verification steps.
-
-- Replace `src/routes/+page.svelte` and update the header in `src/routes/+layout.svelte`. The layout already supplies a centered `<main>`.
+- Rename the app in `package.json`. Replace the example and page metadata in `src/routes/+page.svelte` and update the header in `src/routes/+layout.svelte`. The layout already supplies a centered `<main>`.
 - Replace the demo journeys in `e2e/starter.spec.ts` with your own. Keep `e2e/shell.spec.ts` for theme persistence, reduced motion and parallax. After rebuilding, run `pnpm test:e2e shell.spec.ts` to check just the shared layout.
-- Keep shared UI styles imported once in the layout. Put app-wide defaults in `src/app.css` and page styles in the route. No CSS framework or extra reset is required.
-- System follows the OS. Light and Dark set `data-theme` on `<html>` and persist under `obando-theme`. `src/app.html` restores that preference before paint. If storage is blocked, selection still works until reload.
-- To upgrade the UI, add the new versioned tarball under `vendor/`, update its `file:` reference in `package.json`, then run `pnpm install` and retain the updated lockfile.
+- Keep shared UI styles imported once in the layout. Put app-wide defaults in `src/app.css` and page styles in the route. No CSS framework or extra reset is required. The installed component reference is in `node_modules/@chrisjobando/obando-ui/README.md`.
+- Keep the `obando-theme` key in `src/app.html` and `src/lib/theme.ts` in sync so the selected theme is restored before paint.
 - `adapter-auto` is the starting point. Select an explicit SvelteKit adapter when you choose a deployment target.
 
-## Verify changes
+## Contribute
+
+To contribute to the starter, fork it rather than creating a project from the template. Create a branch from `main` in your fork and follow the install steps above. See the [project conventions](.github/copilot-instructions.md) for component usage. For a bug report, include a minimal reproduction and leave out credentials and personal data.
+
+Run these checks before opening a pull request:
 
 ```sh
 pnpm check
@@ -39,4 +48,10 @@ pnpm test:e2e
 
 `pnpm lint` checks ESLint and Prettier; `pnpm format` writes formatting changes. Vitest runs `src/**/*.test.ts`. Playwright runs `e2e/` against the latest build at `http://127.0.0.1:4173`, so rebuild after edits and leave the port free. Instead of installing Chromium, you can use an installed Edge browser by setting `$env:PLAYWRIGHT_CHANNEL = 'msedge'` in PowerShell before `pnpm test:e2e`.
 
-The optional `.github/workflows/ci.yml` runs the same checks when this folder is used as a project root.
+Open a pull request against `main` describing the change and how you verified it. Include a screenshot for visual changes. [GitHub Actions](.github/workflows/ci.yml) runs the checks on pushes and pull requests without repository secrets.
+
+For UI package updates, replace the versioned archive under `vendor/`, update its `file:` reference in `package.json`, run `pnpm install` and commit the updated lockfile with the archive. Refresh the license notices in `static/` from the new package.
+
+## License
+
+The starter's original code is [MIT licensed](LICENSE). The bundled Obando UI code has its own [MIT notice](static/OBANDO-UI-LICENSE.txt). IBM Plex Sans and Outfit are distributed under the [SIL Open Font License 1.1](static/FONT-LICENSES.txt). Keep these notices with the files you redistribute. SvelteKit copies `static/` into the built site.

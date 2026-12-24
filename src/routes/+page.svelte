@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import { onDestroy, tick } from 'svelte';
   import {
     Accordion,
     ActionMenu,
@@ -66,12 +67,42 @@
   let category = $state('Design');
   let summary = $state('');
   let favorite = $state(false);
+  let simulateFailure = $state(false);
+  let failed = $state(false);
+  let attempt = $state<number>();
+  const pending = $derived(attempt !== undefined);
+  let interrupted = false;
   let error = $state('');
   let confirmation = $state('');
 
+  onDestroy(() => clearTimeout(attempt));
+
+  function openEntry() {
+    if (!interrupted) {
+      title = '';
+      category = 'Design';
+      summary = '';
+      favorite = false;
+      simulateFailure = false;
+      failed = false;
+    }
+    interrupted = false;
+    error = '';
+    creating = true;
+  }
+
+  function setCreating(open: boolean) {
+    if (!open && pending) {
+      clearTimeout(attempt);
+      attempt = undefined;
+      interrupted = true;
+    }
+    creating = open;
+  }
+
   function closeOverlays() {
     drawer = false;
-    creating = false;
+    setCreating(false);
   }
 
   function resize(width: number) {
@@ -83,13 +114,49 @@
     group = 'All';
     favoritesOnly = false;
   }
-  function createEntry(event: SubmitEvent) {
+
+  async function createEntry(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
+    if (!creating || pending) return;
+
     const name = title.trim();
     if (!name || entries.some((item) => item.title.toLowerCase() === name.toLowerCase())) {
       error = name ? 'Choose a different name. This one is in use.' : 'Enter a name.';
       return;
     }
+    if (!simulateFailure) {
+      addEntryToList(name);
+      return;
+    }
+
+    const form = event.currentTarget;
+    const status = form.querySelector<HTMLElement>('[role="status"]');
+    attempt = window.setTimeout(async () => {
+      // Escape can close the native dialog before its close event reaches the binding.
+      if (!form.closest('dialog')?.open) {
+        setCreating(false);
+        return;
+      }
+      attempt = undefined;
+      if (failed) {
+        addEntryToList(name);
+        return;
+      }
+      failed = true;
+      await tick();
+      if (document.activeElement === status) {
+        form.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+      }
+    }, 1000);
+
+    // Wait for the status to have text and a position in the scrollable dialog.
+    await tick();
+    if (document.activeElement === document.body || form.contains(document.activeElement)) {
+      status?.focus();
+    }
+  }
+
+  function addEntryToList(name: string) {
     entries = [
       {
         title: name,
@@ -139,18 +206,12 @@
       actions={[
         {
           label: 'New entry',
-          run: () => {
-            title = '';
-            category = 'Design';
-            summary = '';
-            favorite = false;
-            error = '';
-            creating = true;
-          }
+          run: openEntry
         },
         {
           label: 'Restore examples',
           run: () => {
+            interrupted = false;
             entries = [...examples];
             selected = examples[0].title;
             resetFilters();
@@ -194,11 +255,12 @@
 <Drawer title="Entry details" bind:open={drawer}>
   {@render details()}
 </Drawer>
-<Dialog title="New entry" bind:open={creating}>
+<Dialog title="New entry" bind:open={() => creating, setCreating}>
   <form class="ob-stack" onsubmit={createEntry} novalidate>
     <TextField
       label="Name"
       name="name"
+      disabled={pending}
       required
       maxlength={60}
       bind:value={title}
@@ -209,6 +271,7 @@
     <RadioGroup
       label="Entry category"
       name="category"
+      disabled={pending}
       options={groups.slice(1)}
       bind:value={category}
       required
@@ -216,20 +279,43 @@
     <Textarea
       label="Summary"
       name="summary"
+      disabled={pending}
       bind:value={summary}
       rows={3}
       maxlength={320}
       hint="Optional, up to 320 characters."
     />
-    <Checkbox label="Mark as favorite" name="favorite" bind:checked={favorite} />
-    <Button type="submit">Create entry</Button>
+    <Checkbox label="Mark as favorite" name="favorite" bind:checked={favorite} disabled={pending} />
+    <Checkbox
+      label="Simulate a failed first attempt"
+      bind:checked={simulateFailure}
+      disabled={pending}
+      onchange={() => (failed = false)}
+    />
+    <p role="status" tabindex="-1">
+      {#if pending}
+        {failed ? 'Retrying' : 'Creating entry'}. Close to cancel and keep your draft.
+      {/if}
+    </p>
+    {#if failed && !pending}
+      <Notice kind="error">The simulated attempt failed. Choose Retry to create your entry.</Notice>
+    {/if}
+    <Button type="submit" busy={pending}>
+      {#if pending}
+        {failed ? 'Retrying…' : 'Creating entry…'}
+      {:else}
+        {failed ? 'Retry' : 'Create entry'}
+      {/if}
+    </Button>
   </form>
 </Dialog>
 
 {#snippet addEntry()}
   <p>
     In Playground, choose <strong>Actions → New entry</strong>. Give the entry a unique name, pick a
-    category and select <strong>Create entry</strong>. Your new entry appears first.
+    category and select <strong>Create entry</strong>. Your new entry appears first. To try error
+    recovery, check <strong>Simulate a failed first attempt</strong> before creating the entry, then
+    choose <strong>Retry</strong>.
   </p>
 {/snippet}
 
@@ -295,6 +381,16 @@
   }
   .detail {
     overflow-wrap: anywhere;
+  }
+  form {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  [role='status'] {
+    margin: 0;
+  }
+  [role='status']:empty {
+    position: absolute;
   }
   .summary {
     white-space: pre-wrap;

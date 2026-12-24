@@ -16,8 +16,16 @@ Start from the requested outcome and acceptance criteria. Read the README, relev
 - The package comes from a versioned `file:` archive in `vendor/`, not a registry or sibling checkout. Keep the archive, `package.json` reference and `pnpm-lock.yaml` together. Don't edit installed files.
 - Use `--ob-heading` (Outfit) and `--ob-body` (IBM Plex Sans). Pair `--ob-accent` (light lavender `#C6ADF7`, dark violet `#BCA3FF`) with `--ob-on-accent` for dark labels. System mode omits `data-theme` on `<html>`. Keep the pre-paint restore in `src/app.html` and `src/lib/theme.ts` in sync on `obando-theme`; blocked storage must not prevent a live theme change.
 - Prefer `ob-stack` or `ob-cluster` for 12px gaps and `--ob-section` for 24px insets and section gaps. Preserve the package's 4% surface dither, neutral 1px outlines, purple 2px hover offset, 5px pressed inset and 3px selected inset with checkmark. Keep keyboard focus distinct from selection.
-- Use semantic controls, accessible names and non-color state cues. Check keyboard access, contrast in both themes, long labels and narrow widths. Animate user actions only, not initial render or resize. Respect reduced motion and use the package timings (100/140/160/220ms).
+- Use semantic controls, accessible names and non-color state cues. Check keyboard access, contrast in both themes, long labels and narrow widths. When adopting a component, verify its imports and props against the installed package and exercise the interaction in the app.
 - For list-detail views, place `ob-split` inside `ob-layout`. Use **container width**: offer a `Drawer` below 600px, stack details at 600–879px and show adjacent panes from 880px. Share one selection and don't open overlays on resize.
+
+## Interaction principles
+
+- Compare designs by what users can do better, such as correcting an error without retyping other fields. Separate that result from visual preference. Keep the primary action and its consequences visible; reveal secondary options as needed.
+- Match feedback to the wait and the stakes. Acknowledge slow actions promptly, distinguish pending from done and show the outcome or a clear way to recover.
+- Preserve relevant input, selection, scroll and focus through interruptions. Treat repeated submissions while pending as one operation. Don't let late responses overwrite newer work or steal focus.
+- Update optimistically only when a change is safe to undo. Wait for server confirmation on consequential or contested actions. If the outcome is unknown, check the original operation's status rather than submitting again.
+- Animate only to clarify user actions, not initial render or resize. Never delay input for motion. Use the package timings (100/140/160/220ms), keep cues available with reduced motion and show intermediate frames or a short recording when reviewing motion changes.
 
 ## Verification
 

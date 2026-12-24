@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import {
+    Accordion,
     ActionMenu,
     Button,
     Checkbox,
@@ -43,6 +45,7 @@
     }
   ];
 
+  const quickStart = $derived(page.url.hash === '#quick-start');
   let entries = $state([...examples]);
   let query = $state('');
   let group = $state('All');
@@ -65,6 +68,12 @@
   let favorite = $state(false);
   let error = $state('');
   let confirmation = $state('');
+
+  function closeOverlays() {
+    drawer = false;
+    creating = false;
+  }
+
   function resize(width: number) {
     if (width >= 600) drawer = false;
   }
@@ -98,9 +107,11 @@
 </script>
 
 <svelte:head>
-  <title>Component playground | Obando UI</title>
+  <title>{quickStart ? 'Quick start' : 'Component playground'} | Obando UI</title>
   <meta name="description" content="Explore the local Obando UI component library." />
 </svelte:head>
+
+<svelte:window onhashchange={closeOverlays} />
 
 {#snippet details()}
   {#if current}
@@ -114,7 +125,13 @@
   {/if}
 {/snippet}
 
-<section class="ob-layout" bind:clientWidth={null, resize} aria-labelledby="title">
+<section
+  id="playground"
+  class="ob-layout"
+  hidden={quickStart}
+  bind:clientWidth={null, resize}
+  aria-labelledby="title"
+>
   <div class="intro ob-cluster">
     <h1 class="ob-title" id="title">Component playground</h1>
     <ActionMenu
@@ -209,7 +226,48 @@
   </form>
 </Dialog>
 
+{#snippet addEntry()}
+  <p>
+    In Playground, choose <strong>Actions → New entry</strong>. Give the entry a unique name, pick a
+    category and select <strong>Create entry</strong>. Your new entry appears first.
+  </p>
+{/snippet}
+
+{#snippet findEntry()}
+  <p>
+    Search by name, choose a category or turn on <strong>Show favorites only</strong>. Select a row
+    to read its summary. On narrow screens, choose <strong>View details</strong> after selecting it.
+  </p>
+{/snippet}
+
+{#snippet restoreExamples()}
+  <p>
+    Switching views keeps your entries and filters. Choose <strong
+      >Actions → Restore examples</strong
+    >
+    or reload the page to discard your entries and reset the filters.
+  </p>
+{/snippet}
+
+<section id="quick-start" hidden={!quickStart} aria-labelledby="guide-title">
+  <h1 class="ob-title" id="guide-title">Quick start</h1>
+  <p class="lead">Try these steps in Playground. Entries stay in this tab until you reload.</p>
+  <div class="ob-surface">
+    <Accordion
+      open="add"
+      items={[
+        { id: 'add', label: 'Create an entry', content: addEntry },
+        { id: 'find', label: 'Find and view an entry', content: findEntry },
+        { id: 'restore', label: 'Restore the examples', content: restoreExamples }
+      ]}
+    />
+  </div>
+</section>
+
 <style>
+  #quick-start {
+    max-width: 42rem;
+  }
   .intro {
     justify-content: space-between;
   }

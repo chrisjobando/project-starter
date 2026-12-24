@@ -23,6 +23,8 @@ Switch between **Playground** and **Quick start** using the header on wide scree
 
 Choose **Actions → New entry**, give it a unique name, pick a category, write a summary and check **Mark as favorite**. Select **Create entry**, then turn on **Show favorites only**. Your entry stays selected. Narrow the window to move details below the list, then use **View details** to open them in a drawer.
 
+To try recovery, start another entry and check **Simulate a failed first attempt**. Select **Create entry**. While the save is pending, you can't submit it twice. After a second, the dialog shows an error and keeps your input. Choose **Retry** to add the entry once. To interrupt either pending step, press **Escape** or choose **Close**, then reopen **Actions → New entry** to resume your draft. Leave the option unchecked for immediate creation.
+
 Reload to restore the example entries. The app keeps edits in memory and never sends them to a server. **Theme** follows the system by default. Light and Dark persist across reloads when browser storage is available.
 
 ## Make it yours

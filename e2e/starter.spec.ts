@@ -6,6 +6,32 @@ test.beforeEach(async ({ page }) => {
   await page.waitForLoadState('networkidle');
 });
 
+test('navigation preserves filters across history, direct links and narrow layouts', async ({
+  page
+}) => {
+  const nav = page.getByRole('navigation', { name: 'Starter navigation' });
+  const current = nav.locator('[aria-current="page"]');
+  await expect(nav).toHaveCount(1);
+  await expect(current).toHaveText('Playground');
+  await page.getByLabel('Search').fill('Keyboard');
+  await nav.getByRole('link', { name: 'Quick start' }).press('Enter');
+  await expect(page).toHaveURL(/#quick-start$/);
+  await expect(current).toHaveText('Quick start');
+  await expect(page.getByLabel('Search')).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(nav).toHaveCount(1);
+  await expect(current).toHaveText('Quick start');
+  await page.goBack();
+  await expect(page.getByLabel('Search')).toHaveValue('Keyboard');
+  await page.goForward();
+  await expect(current).toHaveText('Quick start');
+  await page.reload();
+  await expect(current).toHaveText('Quick start');
+  await nav.getByRole('link', { name: 'Playground' }).click();
+  await expect(page.getByLabel('Search')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('keyboard menu, dialog validation, and empty-state recovery', async ({ page }) => {
   const actions = page.getByRole('button', { name: 'Actions' });
   await actions.press('Enter');

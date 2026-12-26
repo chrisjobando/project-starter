@@ -15,6 +15,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "verify": "pnpm check && pnpm lint && pnpm test && pnpm build && pnpm test:e2e",
     "build": "vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test"

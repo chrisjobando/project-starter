@@ -30,7 +30,10 @@ Start from the requested outcome and acceptance criteria. Read the README, relev
 ## Verification
 
 - From a fresh copy run `pnpm install --frozen-lockfile`. Use `pnpm dev` for inspection. Verify scripts in `package.json` before running them.
-- Test changed behavior and a meaningful edge case. Run `pnpm check`, `pnpm lint` (ESLint and Prettier), `pnpm test` (Vitest, `src/**/*.test.ts`) and `pnpm build`.
+- Test changed behavior and a meaningful edge case. Run focused checks first, then `pnpm verify` before handoff. It runs `pnpm check`, `pnpm lint`, `pnpm test`, `pnpm build` and `pnpm test:e2e` in order.
 - For browser journeys, rebuild after edits and leave port 4173 free. Run `pnpm exec playwright install chromium` once or set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` in PowerShell for installed Edge. `pnpm test:e2e` starts its own preview of the build.
 - Keep `e2e/shell.spec.ts` independent of route content. Check theme persistence, reduced motion and parallax through the shared layout, not page headings, buttons or dialogs.
+- Assert focus and activation immediately. Measure final geometry after the relevant transition finishes. Use controlled intermediate frames for motion and keep the failure trace instead of masking failures with sleeps or retries.
+- Separate missing reference images, changed screenshots and behavior failures. Review baseline changes rather than weakening checks.
+- Report local results separately from platform-only evidence. Confirm required CI checks passed for the exact revision being merged or released.
 - Update relevant docs and record costly architectural trade-offs in a short decision record. Report what changed, checks run or skipped, remaining risks and UI evidence when applicable.

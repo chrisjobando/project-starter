@@ -39,18 +39,16 @@ Reload to restore the example entries. The app keeps edits in memory and never s
 
 To contribute to the starter, fork it rather than creating a project from the template. Create a branch from `main` in your fork and follow the install steps above. See the [project conventions](.github/copilot-instructions.md) for component usage. For a bug report, include a minimal reproduction and leave out credentials and personal data.
 
-Run these checks before opening a pull request:
+Install Chromium once, then run the same checks as CI before opening a pull request:
 
 ```sh
-pnpm check
-pnpm lint
-pnpm test
-pnpm build
 pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm verify
 ```
 
-`pnpm lint` checks ESLint and Prettier; `pnpm format` writes formatting changes. Vitest runs `src/**/*.test.ts`. Playwright runs `e2e/` against the latest build at `http://127.0.0.1:4173`, so rebuild after edits and leave the port free. Instead of installing Chromium, you can use an installed Edge browser by setting `$env:PLAYWRIGHT_CHANNEL = 'msedge'` in PowerShell before `pnpm test:e2e`.
+`pnpm verify` runs `pnpm check`, `pnpm lint` (ESLint and Prettier), `pnpm test` (Vitest, `src/**/*.test.ts`), `pnpm build` and `pnpm test:e2e` in order. `pnpm format` writes formatting changes separately. Playwright runs `e2e/` against the latest build at `http://127.0.0.1:4173`, so leave the port free. Instead of installing Chromium, you can use an installed Edge browser by setting `$env:PLAYWRIGHT_CHANNEL = 'msedge'` in PowerShell before `pnpm verify`.
+
+Run focused checks first, then the full `pnpm verify` gate before handoff. Assert focus and activation immediately; measure final geometry after the relevant transition ends. Test motion with controlled intermediate samples and reduced motion, not fixed sleeps or blanket retries. For a browser failure, inspect the trace under `test-results/` with `pnpm exec playwright show-trace <path-to-trace.zip>`. Separate missing reference images, changed screenshots and behavior failures; review baseline changes rather than weakening checks. Report local results separately from platform-only evidence, and confirm required CI checks passed for the exact revision being merged or released.
 
 Open a pull request against `main` describing the change and how you verified it. Include a screenshot for visual changes. [GitHub Actions](.github/workflows/ci.yml) runs the checks on pushes and pull requests without repository secrets.
 

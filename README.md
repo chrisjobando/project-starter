@@ -35,6 +35,14 @@ Reload to restore the example entries. The app keeps edits in memory and never s
 - Keep the `obando-theme` key in `src/app.html` and `src/lib/theme.ts` in sync so the selected theme is restored before paint.
 - `adapter-auto` is the starting point. Select an explicit SvelteKit adapter when you choose a deployment target.
 
+## Optional CodeGraph indexing
+
+Consider a local CodeGraph index when your project grows and tracing callers, dependencies or relationships across files becomes useful. It complements direct source searches; it is not a starter dependency or a requirement for installation, builds or CI. Projects created from this template create their own local index from their current checkout. Never ship a prebuilt index database in the template or commit a generated index to your project.
+
+Before indexing, check the installed indexer's supported-language coverage, including whether it understands the Svelte components and TypeScript relationships you need. Exclude credentials, private data, dependency directories, vendored packages and generated output. Refresh the index after substantial source changes or branch changes, and compare representative results with the current source before relying on them. Missing relationships may indicate unsupported syntax or incomplete coverage, not unused code; use direct source inspection when the index is stale or incomplete.
+
+Follow the [engineering-standards AI context and skills policy](https://github.com/chrisjobando/engineering-standards#ai-context-and-skills) and the reusable `codegraph-index` skill in [copilot-skills](https://github.com/chrisjobando/copilot-skills) for the indexing workflow. Check commands against the installed CLI's help rather than assuming they match another version.
+
 ## Contribute
 
 To contribute to the starter, fork it rather than creating a project from the template. Create a branch from `main` in your fork and follow the install steps above. See the [project conventions](.github/copilot-instructions.md) for component usage. For a bug report, include a minimal reproduction and leave out credentials and personal data.
